@@ -4,7 +4,7 @@ import csv
 from collections import Counter
 from pathlib import Path
 
-BASE = Path("Dev_tools/xbrl/runlogs")
+BASE = Path("/mnt/shared/removable/tosiba ext/northstar-cache/xbrl/runlogs")
 
 FILES = (
     BASE / "canonical_is_concept_classification.csv",
@@ -81,12 +81,15 @@ def zone_for(row):
     if section in section_map:
         return ZONES[section_map[section]]
 
-    # Use observed placement for concepts whose economic section is uncertain.
-    if evidence in ZONES:
-        return ZONES[evidence]
-
+    # Explicitly context-dependent concepts must not inherit a single
+    # observed placement when issuer presentation varies.
     if section == "context_dependent":
         return ZONES["context_dependent"]
+
+    # Use observed placement for other concepts whose economic section
+    # is uncertain.
+    if evidence in ZONES:
+        return ZONES[evidence]
     if section == "contextual":
         return (150, "Context-dependent subtotal")
     return ZONES["unresolved"]

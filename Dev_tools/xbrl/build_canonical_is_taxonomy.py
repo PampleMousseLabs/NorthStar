@@ -5,7 +5,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-BASE = Path("Dev_tools/xbrl/runlogs")
+BASE = Path("/mnt/shared/removable/tosiba ext/northstar-cache/xbrl/runlogs")
 
 INVENTORY_FILE = BASE / "canonical_is_concept_inventory.csv"
 CLASSIFICATION_FILE = BASE / "canonical_is_concept_classification.csv"
@@ -21,7 +21,6 @@ ALIAS_GROUPS = {
     },
     "cost_of_revenue": {
         "us-gaap:CostOfRevenue",
-        "us-gaap:CostOfGoodsAndServicesSold",
     },
     "gross_profit": {
         "us-gaap:GrossProfit",

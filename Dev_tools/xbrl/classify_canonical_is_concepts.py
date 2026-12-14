@@ -2,7 +2,7 @@ import csv
 from collections import Counter, defaultdict
 from pathlib import Path
 
-ROOT = Path("Dev_tools/xbrl/runlogs")
+ROOT = Path("/mnt/shared/removable/tosiba ext/northstar-cache/xbrl/runlogs")
 INVENTORY = ROOT / "canonical_is_concept_inventory.csv"
 ZONES = ROOT / "canonical_is_zone_summary.csv"
 OUTPUT = ROOT / "canonical_is_concept_classification.csv"
@@ -28,8 +28,10 @@ SUBTOTALS = {
     "TotalNonPropertyIncomeLoss",
 }
 
+
 def result(role, section, method, note):
     return role, section, method, note
+
 
 def classify(concept, evidence):
     tag = concept.split(":", 1)[-1]
@@ -84,10 +86,10 @@ def classify(concept, evidence):
         "servicechargesandfees", "wealthfees", "interchangefees",
         "intellectualpropertyandcustomdevelopmentincome",
     )
-    if any(x in low for x in revenue_terms):
-        return result("line_item", "revenue", "semantic", "Revenue-generating activity")
 
     # Cost of revenue and direct production/service costs.
+    # Evaluate before broad revenue terms because "costofrevenue"
+    # also contains the word "revenue".
     direct_cost_terms = (
         "costofrevenue", "costofgoods", "costofservices",
         "costofsales", "crudeoil", "productpurchases",
@@ -97,7 +99,36 @@ def classify(concept, evidence):
     if any(x in low for x in direct_cost_terms):
         return result("line_item", "cost_of_revenue", "semantic", "Direct cost of revenue or production")
 
+    if any(x in low for x in revenue_terms):
+        return result("line_item", "revenue", "semantic", "Revenue-generating activity")
+
+    # This is a generic interest measure, not a credit-loss provision.
+    if "interestincomeexpenseafterprovisionforloanloss" in low:
+        return result("line_item", "context_dependent", "contextual", "Generic interest concept; operating/nonoperating treatment varies")
+
+    # Credit-loss provisions involving financial assets and lending.
+    # These are not automatically ordinary operating expenses:
+    # financial institutions often present them between revenue and
+    # noninterest operating expenses, while other issuers may classify
+    # them within operating expenses.
+    credit_loss_provision_terms = (
+        "provisionforloan",
+        "provisionforcreditloss",
+        "financingreceivable",
+        "offbalancesheetcreditloss",
+        "debtsecuritiesheldtomaturity",
+        "debtsecuritiesandfinancingreceivablesimpairment",
+    )
+    if any(x in low for x in credit_loss_provision_terms):
+        return result(
+            "line_item",
+            "context_dependent",
+            "contextual",
+            "Credit-loss provision; financial-institution placement varies by company and statement presentation",
+        )
+
     # Operating expense families, including industry-specific expenses.
+    # Credit-loss provisions are deliberately excluded and handled above.
     operating_terms = (
         "sellinggeneral", "generalandadministrative", "sellingandmarketing",
         "researchanddevelopment", "professionalfees",
@@ -105,7 +136,6 @@ def classify(concept, evidence):
         "policyholderbenefits", "benefitslossesandexpenses",
         "insurancecommissions", "underwriting", "occupancynet",
         "cardandprocessingexpense", "distributionexpenses",
-        "provisionforloanlosses", "creditlossexpense",
         "equipmentexpense", "corporateexpenses",
         "regulatoryfees", "bankassessmentcharges",
         "subcustodianandclearingexpense", "transactional",
@@ -238,9 +268,6 @@ def classify(concept, evidence):
         "interestsensitivecontractbenefits",
         "investmentcontractsinsurancelosses",
         "liabilityforfuturepolicybenefit",
-        "provisionforcreditloss",
-        "financingreceivableexcluding",
-        "creditlossexpense",
         "productdeliveryandtransactionrelatedexpenses",
         "distributionandservicing",
         "unregulatedoperatingexpense",
@@ -400,6 +427,7 @@ def main():
     )
     for r in unresolved[:30]:
         print(f'  {r["presentation_company_count"]:>3} companies | {r["concept"]}')
+
 
 if __name__ == "__main__":
     main()

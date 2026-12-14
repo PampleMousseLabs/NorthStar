@@ -13,10 +13,11 @@ def xbrl_cache_root(local_default: Path) -> Path:
 
     root = Path(configured).expanduser()
 
-    if not root.is_dir() or not root.is_mount():
+    mounted = any(parent.is_mount() for parent in (root, *root.parents))
+    if not root.is_dir() or not mounted:
         raise RuntimeError(
             "NORTHSTAR_XBRL_CACHE_ROOT is configured, but the cache "
-            f"mount is unavailable: {root}"
+            f"directory or its mounted filesystem is unavailable: {root}"
         )
 
     return root

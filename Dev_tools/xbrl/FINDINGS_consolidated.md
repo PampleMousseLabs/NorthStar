@@ -548,6 +548,191 @@ The export's overall value-status counts remained unchanged after this classific
 
 The 130 derived observations remain gross profit calculations from reported revenue less reported cost of revenue. This classification change did not alter fact selection, reported values, or derivation logic.
 
+### 2026-11-16 — Accounts receivable credit loss expense classification
+
+**Concept reviewed:** `us-gaap:ProvisionForDoubtfulAccounts`
+
+**Classification decision:** Retain as a distinct operating-expense line item. The existing semantic classifier rule already maps this concept to `operating_expenses`; no classifier change was required.
+
+**Evidence from the 249-company standardized export:**
+- 747 company-period rows, with 212 reported observations.
+- Reported observations: 191 `not_on_face`, 18 `no_presentation_evidence`, and 3 `presented_on_face`.
+- The source label is consistently `Accounts Receivable, Credit Loss Expense (Reversal)`.
+- Reported values include both expenses and reversals; preserve negative values.
+- The concept appears across a broad range of industries. GPC presents it separately on the face of its income statement in all three reviewed years.
+- A direct GPC presentation-tree check confirms one income-statement occurrence in the 2025 Form 10-K (filing date 2026-02-20; accession `0000040987-26-000003`). The concept is a non-structural face line (`is_structural=False`), directly under `us-gaap:OperatingExpensesAbstract`, in the `http://www.genpt.com/role/ConsolidatedStatementsofIncome` role, at sibling order 3. This independently supports its distinct operating-expense presentation.
+- The direct GPC standardized export reports face presentation in 2023–2025, with selected values of $25.947 million, $30.001 million, and $37.020 million, respectively. Each observation is assigned to `operating_expenses`, statement order 50, within the `Operating expenses` zone. The underlying cached filing-fact file contains six fact rows—two for each year—with differing values; the presentation-tree evidence does not resolve those duplicate fact selections.
+- The direct ABT export provides a useful contrast: the concept is reported in 2024 and 2025 ($61 million and $75 million) but is `not_on_face`; it is not reported in 2023. A reported fact alone therefore does not establish face-statement presentation.
+- The presentation scan found 87 ticker/category combinations for this concept: 62 disclosure, 24 cash-flow, and one income-statement occurrence (GPC). Other credit-loss concepts with income-statement occurrences are tied to financing receivables, debt securities, off-balance-sheet liabilities, or benefits and claims. Their face presentation does not establish economic equivalence with accounts-receivable credit losses.
+
+**Interpretation:** This is an accounts-receivable credit-loss expense, not a generic financing-receivable or debt-security credit-loss provision. Its relationship to operating receivables supports operating-expense placement even when disclosed outside the face statement. Preserve it as a separate line rather than combining it automatically with SG&A or other credit-loss concepts.
+
+**Mapping treatment:** Keep the existing provisional, source-identity mapping. Do not alias it to other credit-loss concepts. Review financing-receivable, debt-security, and off-balance-sheet credit-loss concepts separately.
+
+### 2026-11-16 — Depreciation and amortization concept review
+
+**Concepts reviewed:**
+- `us-gaap:Depreciation`
+- `us-gaap:AmortizationOfIntangibleAssets`
+- `us-gaap:DepreciationDepletionAndAmortization`
+
+**Classification decision:** Retain all three as distinct canonical line items in the operating-expense section. Keep their mappings provisional and do not alias them or mechanically sum them.
+
+**249-company standardized export evidence:**
+- Depreciation: 447 reported observations; 24 presented on the income-statement face.
+- Amortization of intangible assets: 530 reported observations; 111 presented on the face.
+- Combined depreciation, depletion and amortization: 465 reported observations; 72 presented on the face.
+- All three concepts were reported together in 235 of 747 company-periods.
+- In those 235 periods, combined D&A equaled depreciation plus intangible amortization within 0.1% in 98 cases and within 1% in 128 cases. Median absolute relative difference was 0.646%.
+
+**Scope and reconciliation observations:**
+- Material differences occur in both directions. Examples include AMZN and GM, where combined D&A substantially exceeds the two separate reported amounts; GPN, where it is smaller than their sum; and AXON, where it is smaller than depreciation alone.
+- DoorDash presents combined D&A as a component of `CostsAndExpensesAbstract` in all three reviewed years, while its separate depreciation and intangible-amortization facts are not presented on the face.
+- These differences indicate that the combined concept does not have a sufficiently consistent scope to be treated as a universal subtotal of the two separate concepts.
+
+**Treatment:** Preserve each reported fact independently. Do not derive combined D&A from the two components, add combined D&A to either component, or use it as a replacement for them without company-specific evidence. Further scope analysis can use filing presentations and business context. Depletion and other included amounts may explain some differences, but the current evidence does not establish a universal reconciliation.
+
+### 2026-11-16 — SG&A and general and administrative expense review
+
+**Concepts reviewed:**
+- `us-gaap:SellingGeneralAndAdministrativeExpense`
+- `us-gaap:GeneralAndAdministrativeExpense`
+
+**Classification decision:** Retain as distinct operating-expense line items. Do not alias G&A to SG&A or automatically add the two amounts together.
+
+**249-company standardized export evidence:**
+- SG&A: 402 reported observations; 375 presented on the income-statement face.
+- G&A: 186 reported observations; 162 presented on the face.
+- Both concepts were reported in only 9 of 579 company-periods containing either concept.
+- SG&A only: 393 company-periods; G&A only: 177.
+- In all 9 overlapping periods, G&A was less than SG&A. Median G&A / SG&A was 29.0%.
+
+**Interpretation:** The sparse overlap and relative amounts support the possibility that G&A is a narrower component of SG&A when both are disclosed. However, companies frequently report one concept without the other, and the available evidence does not establish a universal presentation hierarchy.
+
+**Mapping treatment:** Retain the established SG&A canonical identity and the separate provisional, source-identity G&A identity. Preserve reported amounts independently. Do not sum them or infer missing SG&A or G&A values from the other concept.
+
+### 2026-11-16 — Research and development expense review
+
+- `us-gaap:ResearchAndDevelopmentExpense` remains the standard canonical R&D line (297 reported observations; 195 presented on the face).
+- Keep specialized R&D concepts as distinct source identities, not aliases of standard R&D:
+  - `us-gaap:ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost` (21 reported; 21 face-presented) is a separately reported measure excluding acquired in-process costs.
+  - `us-gaap:ResearchAndDevelopmentAssetAcquiredOtherThanThroughBusinessCombinationWrittenOff` (9 reported; 6 face-presented) is a distinct acquired R&D asset write-off measure.
+  - `us-gaap:ResearchAndDevelopmentExpenseSoftwareExcludingAcquiredInProcessCost` (9 reported; 9 face-presented) remains a separate software-specific measure.
+  - `biib:ResearchAndDevelopmentExpenseAcquiredInProcessCost` is a company-specific acquired in-process R&D measure; BIIB presents it alongside R&D excluding acquired in-process costs. Do not merge it with the standard acquired-asset write-off concept.
+- ABBV and GILD present R&D excluding acquired in-process costs alongside acquired R&D asset write-offs. BIIB presents the excluding-acquired measure alongside its custom acquired in-process R&D line. Keep these measures distinct; do not mechanically sum them into a derived standard R&D value.
+- `glw:ResearchDevelopmentAndEngineeringExpenses` is a face-presented combined research, development, and engineering line. GLW also reports standard R&D facts that are not on the face and are smaller; retain the combined line separately and do not add it to standard R&D.
+- `itw:SellingAdministrativeAndResearchAndDevelopmentExpenses` is a face-presented combined selling, administrative, and R&D line. ITW's separate standard R&D facts are not on the face; retain the combined line as a distinct broader measure, not as an R&D alias or additive component.
+- `mmm:ResearchDevelopmentAndRelatedExpenses` remains context-dependent; do not force it into the standard operating-expense R&D category.
+- No aliases, automatic aggregation, or inferred missing R&D values were introduced. Preserve reported values and face-presentation evidence independently.
+
+### 2026-11-16 — Restructuring expense concept review
+
+- Five standard US-GAAP concepts remain distinct provisional canonical identities:
+  - `us-gaap:RestructuringCharges` (211 reported observations; 87 face-presented).
+  - `us-gaap:RestructuringCosts` (56; 6).
+  - `us-gaap:RestructuringSettlementAndImpairmentProvisions` (54; 30).
+  - `us-gaap:RestructuringCostsAndAssetImpairmentCharges` (52; 18).
+  - `us-gaap:RestructuringAndRelatedCostIncurredCost` (32; 9).
+- These concepts overlap: 85 company-periods report two concepts and 14 report three. Matching amounts occur in some cases, including AIZ (restructuring costs and incurred costs), AKAM (restructuring charges and incurred costs), and ALB (restructuring costs/asset impairment charges and restructuring/settlement/impairment provisions).
+- Other cases show different amounts and potentially broader scopes, including ADM and AMCR. Matching values alone do not establish equivalent economic meaning or justify aliasing.
+- Keep the concepts separate. Do not mechanically sum overlapping values, infer aliases, or derive one concept from another.
+- Preserve company-specific combined concepts as separate source identities. `flex:RestructuringChargesCostOfSales` remains classified in cost of revenue rather than operating expenses.
+- No classifier changes, aliases, or aggregation rules were introduced.
+
+### 2026-11-16 — Goodwill and asset impairment concept review
+
+- Keep goodwill impairment, asset impairment, intangible impairment, combined goodwill/intangible impairment, and specialized impairment measures as distinct provisional source identities. No aliases or automatic aggregation were introduced.
+- Principal concepts include `us-gaap:GoodwillImpairmentLoss` (235 reported observations; 66 face-presented), `us-gaap:AssetImpairmentCharges` (181; 63), `us-gaap:ImpairmentOfIntangibleAssetsExcludingGoodwill` (85; 12), and `us-gaap:GoodwillAndIntangibleAssetImpairment` (61; 24).
+- Other distinct measures include indefinite-lived intangible impairment excluding goodwill (49 reported), long-lived assets to be disposed of (35), other asset impairment charges (30), and gain/loss on sales of assets and asset impairment charges (25).
+- Impairment concepts frequently coexist: 125 company-periods report two concepts, 52 report three, and 3 report four among the reviewed set. Co-reporting does not establish additivity.
+- `us-gaap:GoodwillAndIntangibleAssetImpairment` is a combined measure, not an alias for either goodwill or intangible impairment alone. ADM reports it alongside goodwill impairment with different values.
+- `us-gaap:AssetImpairmentCharges` and `us-gaap:OtherAssetImpairmentCharges` can overlap materially. AES reports $1.079 billion and $1.067 billion, respectively, in FY2023. Do not sum these measures.
+- Preserve reported zero values as reported facts, not missing values. Specialized disposal, asset-sale, and company-specific impairment concepts remain distinct.
+- No classifier changes, aliases, aggregation rules, or derived values were introduced.
+
+### 2026-11-16 — SG&A component concept review
+
+- `us-gaap:SellingGeneralAndAdministrativeExpense` remains the curated canonical SG&A line.
+- `us-gaap:GeneralAndAdministrativeExpense` and `us-gaap:SellingAndMarketingExpense` remain distinct provisional concepts. They may be separately disclosed components of SG&A, but neither is a universal substitute for the SG&A total.
+- AAPL and AMAT report SG&A equal to G&A plus selling and marketing in all three reviewed annual periods. This is company-specific reconciliation evidence, not a universal derivation rule.
+- Other companies report G&A and selling/marketing separately without a reported SG&A total. Preserve both reported values independently.
+- `us-gaap:LaborAndRelatedExpense` remains a separate provisional expense concept. The reviewed overlap did not establish a general relationship to SG&A.
+- Do not alias, mechanically aggregate, or infer missing SG&A from these concepts. Use reported subtotals as reconciliation checkpoints where available.
+
+### 2026-11-16 — Cost of revenue and COGS concept review
+
+**Question:** Are `us-gaap:CostOfRevenue` and `us-gaap:CostOfGoodsAndServicesSold` aliases, and when can either support gross-profit derivation?
+
+**Method:** Compared annual consolidated facts, presentation evidence, and co-reported values across the 249-company standardized income-statement population. Reviewed the six company-periods reporting both concepts and tested a guarded cost-input fallback in `export_standardized_is.py`.
+
+**Result:**
+- `CostOfGoodsAndServicesSold` appeared in 315 company-period observations across 105 companies; 288 observations had face-presentation evidence.
+- `CostOfRevenue` appeared in 120 observations across 40 companies; 111 had face-presentation evidence.
+- Both concepts were reported in six company-periods, all CAT and ITW, and their values differed in every case.
+- CAT's COGS values were small segment-related amounts, while its much larger `CostOfRevenue` values appeared on the consolidated income statement. ITW reported both concepts with materially different amounts and presentation roles.
+- The concepts therefore have different scopes and must retain separate canonical identities. Both may occupy the cost-of-revenue display zone without being aliases.
+- The gross-profit derivation test produced 129 derived values in the 249-company, 747-period export. The guarded fallback uses `CostOfRevenue` when available and otherwise permits `CostOfGoodsAndServicesSold` only when that exact concept has income-statement face-presentation evidence.
+- Of 130 previously derived company-periods, 93 had COGS as the sole reported cost concept with face evidence, 30 had `CostOfRevenue` alone, and seven had COGS without face-presentation evidence. The revised export no longer derives seven old cases and newly derives six other cases, for a net decrease of one.
+
+**Interpretation:** Co-reporting and presentation evidence reject a universal alias or aggregation relationship. A concept's presence as a reported fact is not sufficient to establish that it is the appropriate consolidated income-statement cost input. The seven remaining cases (ACN, EMR, and FDS) lack presentation evidence in the current index; this does not prove COGS is inappropriate, only that the current evidence does not justify using it automatically.
+
+**Decision:** Keep `CostOfRevenue` and `CostOfGoodsAndServicesSold` as distinct canonical identities. Do not sum them, alias them, or choose between them when both are reported. Retain the presentation-gated COGS fallback for gross-profit derivation; leave cases without supporting presentation evidence unavailable. Reported gross profit remains authoritative and is never overwritten by a derived value.
+
+**Next action:** Continue reviewing the remaining operating-expense concepts and validate the standardized statement across additional business models. Revisit the seven presentation-evidence gaps only if filing-level presentation data becomes available.
+
+---
+
+### 2026-11-17 — Labor and related expense review
+
+**Question:** Is `us-gaap:LaborAndRelatedExpense` a component or substitute for SG&A, G&A, or selling and marketing expense?
+
+**Method:** Compared reported annual company-period facts and presentation statuses in the 249-company standardized income-statement export.
+
+**Result:**
+- 96 reported company-periods across 32 companies.
+- Presentation status: 63 presented on face, 21 without presentation evidence, and 12 not on face.
+- 57 company-periods had none of the three related concepts reported.
+- 33 co-reported one related concept; six co-reported two.
+- The reviewed examples show materially different reported amounts, including cases where labor expense is larger or smaller than SG&A or G&A.
+
+**Interpretation:** Co-reporting does not establish a universal component relationship, and the concepts do not consistently behave as interchangeable measures. Labor and related expense may capture a distinct cost classification.
+
+**Decision:** Retain `LaborAndRelatedExpense` as a separate provisional source identity. Do not alias it to SG&A or G&A, mechanically aggregate it with related expense concepts, or infer missing SG&A from it.
+
+**Next action:** Continue reviewing high-population operating-expense concepts, prioritizing semantic scope and presentation evidence over co-reporting alone.
+
+### 2026-11-17 — Bank credit-loss provision classification
+
+**Question:** Should financing-receivable, loan, debt-security, and off-balance-sheet credit-loss provisions be classified as ordinary operating expenses?
+
+**Method:** Reviewed canonical income-statement concept inventory and classification across 710 concepts, together with face-presentation evidence from issuer statements. Examined AXP, BAC, BNY, C, CFG, COF, FITB, GS, HBAN, and XYZ.
+
+**Presentation evidence:**
+- AXP presents `ProvisionForLoanLossesExpensed` under `StatementLineItems`.
+- BAC, BNY, C, CFG, COF, FITB, GS, and HBAN provide examples of provisions presented in statement structures distinct from ordinary noninterest operating expenses. Several appear between revenue and noninterest expenses; others use different presentation parents or ordering.
+- Citigroup's provision presentation is separate from its revenue rows and operating-expense section. Its related concepts include financing-receivable, debt-security, off-balance-sheet, and benefits-and-claims measures.
+- XYZ (Block) presents `ProvisionForLoanLeaseAndOtherLosses` under `OperatingExpensesAbstract`, demonstrating that operating-expense placement also occurs.
+- The evidence therefore does not support one universal display location for these provisions.
+
+**Classification decision:**
+- Classify financing-receivable, loan-loss, debt-security credit-loss, off-balance-sheet credit-loss, and related provision concepts as `context_dependent`.
+- Do not automatically classify them as operating expenses, nonoperating items, or a fixed subtotal between revenue and operating income.
+- Preserve source concepts as distinct canonical identities. Do not alias or aggregate concepts merely because they concern credit losses.
+- Keep `us-gaap:ProvisionForDoubtfulAccounts` separate as an operating-expense concept. Its accounts-receivable scope does not establish equivalence with financing-receivable or debt-security provisions.
+- `us-gaap:InterestIncomeExpenseAfterProvisionForLoanLoss` is a generic interest measure, not itself a credit-loss provision; retain its context-dependent treatment.
+
+**Display treatment:** Explicit `context_dependent` classification takes precedence over observed presentation-zone evidence. A concept with issuer-variable placement must not inherit one historical zone as its canonical display location. The display-zone builder was updated accordingly and both classification and taxonomy outputs were regenerated from the existing external cache.
+
+**Validation:** The classifier processed 710 concepts. The resulting classification contains 116 context-dependent line items. The rebuilt taxonomy contains 710 source concepts and 708 canonical identities, with no new credit-loss aliases. The taxonomy and statement layout were synchronized across all 710 concepts; the four classification/display fields have zero mismatches. The 116 context-dependent rows use statement order 170 for context-dependent subtotals and 180 for other context-dependent concepts. No non-context-dependent statement ordering changed.
+
+**Export validation:** Regenerated `standardized_income_statements.csv` from the existing local cache: 249 companies, 747 annual company-periods, 710 canonical concepts, and 530,370 rows. The export contains 31,612 reported values and 129 derived values. Targeted checks confirmed the exported classifications for loan-loss provisions and `InterestIncomeExpenseAfterProvisionForLoanLoss` are context-dependent at order 180 across all 747 periods. `us-gaap:ProvisionForDoubtfulAccounts` remains an operating expense at order 50 across all 747 periods. The exporter reads the synchronized layout and carries its classifications into the output.
+
+**Scope:** Classification, taxonomy, layout synchronization, and standardized export all reused existing harvested evidence and local cache files. No SEC harvest or benchmark rerun was performed.
+
+**Next action:** Validate downstream statement-display behavior and determine how context-dependent concepts should be presented by display clients without forcing them into a conventional income-statement section.
+
+---
+
 ### YYYY-MM-DD — Short experiment / milestone title
 
 **Question:** What uncertainty was this experiment intended to resolve?
@@ -565,6 +750,16 @@ The 130 derived observations remain gross profit calculations from reported reve
 ---
 
 ## 10. Change history
+- **2026-11-17:** Classified bank financing-related credit-loss provisions as context-dependent, retained accounts-receivable credit losses as a distinct operating-expense concept, corrected display-zone precedence, synchronized the statement layout, and regenerated and validated the 249-company standardized income-statement export.
+- **2026-11-17:** Reviewed LaborAndRelatedExpense overlap with SG&A, G&A, and selling and marketing; retained it as a separate provisional concept.
+- **2026-11-16:** Documented CostOfRevenue and CostOfGoodsAndServicesSold as distinct concepts, with a presentation-gated COGS fallback for gross-profit derivation.
+- Added the 2026-11-16 SG&A component review, distinguishing G&A and selling/marketing from the curated SG&A total.
+- Added the 2026-11-16 goodwill and asset impairment review, documenting overlapping impairment measures and prohibiting unsupported aggregation.
+- Added the 2026-11-16 restructuring expense concept review, documenting overlapping concepts and prohibiting unsupported aliasing or aggregation.
+- Added the 2026-11-16 R&D concept review, distinguishing standard R&D from acquired in-process costs, acquired-asset write-offs, software R&D, and company-specific combined expense measures.
+- **2026-11-16:** Documented SG&A and general and administrative expense as distinct operating-expense concepts, with no automatic aliasing or aggregation.
+- **2026-11-16:** Documented separate depreciation, intangible amortization, and combined D&A treatment; rejected automatic aliasing and mechanical component reconciliation.
+- **2026-11-16:** Documented accounts-receivable credit-loss expense as a distinct operating-expense line, retaining provisional source identity and separating it from other credit-loss concepts.
 - **2026-11-16:** Documented semantic operating-expense classification for advertising and marketing concepts, preserving separate provisional identities; recorded 249-company standardized export validation.
 
 - **2026-10-08:** Consolidated duplicate 250-company result sections; established a single current-status summary; retained prior 100-company results as historical context; clarified the 94.9% denominator and distinction between `RECONCILES`, `PARTIAL`, and valuation readiness; organized open issues, decisions, and a repeatable research-log template.

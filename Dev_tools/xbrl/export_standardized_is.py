@@ -7,8 +7,9 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parent
-RUNLOGS = BASE / "runlogs"
+from northstar.data.storage.xbrl_cache import xbrl_cache_root
+
+RUNLOGS = xbrl_cache_root(Path("Dev_tools/xbrl/runlogs"))
 
 LAYOUT_FILE = RUNLOGS / "canonical_is_statement_layout.csv"
 PRESENTATION_FILE = RUNLOGS / "presentation_rows.csv"
@@ -440,6 +441,55 @@ def export(tickers, output_path):
                     sorted({concept for _, concept in candidates_found}),
                 )
 
+            def gross_profit_cost_input():
+                # Prefer the dedicated cost_of_revenue identity.
+                cost, concepts = canonical_reported_value("cost_of_revenue")
+                if cost is not None:
+                    return cost, concepts
+
+                # COGS is a separate identity, not an alias. Use it as a
+                # derivation input only when the exact concept is presented
+                # on this filing's income statement.
+                candidates_found = []
+
+                for layout_item in layout:
+                    concept_name = layout_item.get("concept", "")
+                    if concept_name != "us-gaap:CostOfGoodsAndServicesSold":
+                        continue
+
+                    evidence = presentation_by_concept.get(concept_name, [])
+                    if not evidence:
+                        continue
+
+                    fact_rows = fact_index.get(
+                        (concept_name, start, end), []
+                    )
+                    candidate_value, candidate_status, candidate_unit, *_ = (
+                        select_consolidated_fact(fact_rows)
+                    )
+
+                    if (
+                        candidate_status == "reported"
+                        and candidate_unit == "USD"
+                        and candidate_value is not None
+                    ):
+                        from decimal import Decimal
+                        candidates_found.append(
+                            (Decimal(str(candidate_value)), concept_name)
+                        )
+
+                if not candidates_found:
+                    return None, []
+
+                distinct_values = {value for value, _ in candidates_found}
+                if len(distinct_values) != 1:
+                    return None, []
+
+                return (
+                    candidates_found[0][0],
+                    sorted({concept for _, concept in candidates_found}),
+                )
+
             if not periods:
                 print(f"SKIP {ticker}: no consolidated annual USD periods")
                 continue
@@ -476,9 +526,7 @@ def export(tickers, output_path):
                         revenue, revenue_concepts = canonical_reported_value(
                             "total_revenue"
                         )
-                        cost, cost_concepts = canonical_reported_value(
-                            "cost_of_revenue"
-                        )
+                        cost, cost_concepts = gross_profit_cost_input()
 
                         if revenue is not None and cost is not None:
                             derived_value = str(revenue - cost)
